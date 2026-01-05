@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USDT支付 - 手机验证码平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .usdt-payment-page {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .usdt-payment-page {
+                margin: 10px auto;
+                padding: 0 10px;
+            }
+            
+            .usdt-header {
+                margin-bottom: 20px;
+            }
+            
+            .usdt-header h1 {
+                font-size: 24px;
+                margin-bottom: 8px;
+            }
+            
+            .usdt-header p {
+                font-size: 14px;
+            }
+            
+            .payment-card {
+                padding: 20px;
+                border-radius: 12px;
+            }
+            
+            .payment-info-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .payment-info-item label {
+                min-width: auto;
+                margin-right: 0;
+                font-size: 14px;
+            }
+            
+            .payment-info-item span {
+                font-size: 14px;
+            }
+            
+            .payment-info-item .amount {
+                font-size: 18px;
+            }
+            
+            .address-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .address-text {
+                font-size: 14px;
+                padding: 12px 15px;
+                text-align: center;
+            }
+            
+            .copy-btn {
+                padding: 12px 16px;
+                font-size: 13px;
+                width: 100%;
+            }
+            
+            .qr-code {
+                width: 150px;
+                height: 150px;
+                margin: 15px auto;
+            }
+            
+            .countdown-section {
+                padding: 20px;
+                margin: 20px 0;
+            }
+            
+            .countdown-section h3 {
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+            
+            .countdown-timer {
+                font-size: 24px;
+            }
+            
+            .countdown-timer .time-unit {
+                font-size: 14px;
+            }
+            
+            .payment-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .payment-actions button {
+                width: 100%;
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .usdt-payment-page {
+                margin: 5px auto;
+                padding: 0 8px;
+            }
+            
+            .usdt-header h1 {
+                font-size: 20px;
+            }
+            
+            .usdt-header p {
+                font-size: 13px;
+            }
+            
+            .payment-card {
+                padding: 15px;
+            }
+            
+            .payment-info-item {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            
+            .payment-info-item label {
+                font-size: 13px;
+            }
+            
+            .payment-info-item span {
+                font-size: 13px;
+            }
+            
+            .payment-info-item .amount {
+                font-size: 16px;
+            }
+            
+            .address-text {
+                font-size: 12px;
+                padding: 10px 12px;
+            }
+            
+            .copy-btn {
+                padding: 10px 14px;
+                font-size: 12px;
+            }
+            
+            .qr-code {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .countdown-section {
+                padding: 15px;
+                margin: 15px 0;
+            }
+            
+            .countdown-section h3 {
+                font-size: 14px;
+                margin-bottom: 10px;
+            }
+            
+            .countdown-timer {
+                font-size: 20px;
+            }
+            
+            .countdown-timer .time-unit {
+                font-size: 12px;
+            }
+            
+            .payment-actions button {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+
+        .usdt-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .usdt-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .usdt-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .payment-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(247, 147, 26, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #f7931a 0%, #ffb347 100%);
+        }
+
+        .payment-info {
+            margin-bottom: 30px;
+        }
+
+        .payment-info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(247, 147, 26, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #f7931a;
+        }
+
+        .payment-info-item label {
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+            margin-right: 20px;
+            font-size: 16px;
+        }
+
+        .payment-info-item span {
+            color: #555;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .payment-info-item .amount {
+            color: #f7931a;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .exchange-rate {
+            color: #f7931a;
+            font-weight: 600;
+            font-size: 14px;
+            background: rgba(247, 147, 26, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(247, 147, 26, 0.3);
+            margin-left: 10px;
+        }
+
+        .address-section {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .address-text {
+            flex: 1;
+            background: white;
+            padding: 15px 20px;
+            border: 2px solid #f7931a;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #333;
+            word-break: break-all;
+            background: linear-gradient(135deg, #fff9f0 0%, #ffffff 100%);
+            box-shadow: 0 2px 8px rgba(247, 147, 26, 0.1);
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #f7931a 0%, #ffb347 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(247, 147, 26, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(247, 147, 26, 0.4);
+        }
+
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border: 3px solid #f7931a;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(247, 147, 26, 0.2);
+        }
+
+        .qr-placeholder {
+            color: #999;
+            font-size: 16px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .qr-code img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .qr-code img:hover {
+            transform: scale(1.05);
+        }
+
+        .qr-code-container {
+            text-align: center;
+        }
+
+        .qr-image {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(247, 147, 26, 0.2);
+        }
+
+        .qr-image:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+        }
+
+        .qr-tip {
+            color: #666;
+            font-size: 14px;
+            margin-top: 15px;
+            padding: 8px 15px;
+            background: rgba(247, 147, 26, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid rgba(247, 147, 26, 0.3);
+        }
+
+        .countdown-section {
+            background: linear-gradient(135deg, #fff9f0 0%, #f8f9ff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #f7931a;
+            margin: 30px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .countdown-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(247, 147, 26, 0.05) 0%, rgba(255, 179, 71, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .countdown-section h3 {
+            color: #f7931a;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .countdown-timer {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        #countdownDisplay {
+            font-size: 42px;
+            font-weight: 700;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+
+        .countdown-tip {
+            color: #666;
+            font-size: 16px;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .payment-notice {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff9f0 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(247, 147, 26, 0.3);
+            position: relative;
+            margin: 30px 0;
+        }
+
+        .payment-notice::before {
+            content: '⚠️';
+            position: absolute;
+            top: -15px;
+            left: 25px;
+            background: white;
+            padding: 0 15px;
+            font-size: 24px;
+        }
+
+        .payment-notice h4 {
+            color: #f7931a;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .payment-notice ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+
+        .payment-notice li {
+            color: #555;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .payment-notice li::marker {
+            color: #f7931a;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .cancel-btn {
+            padding: 15px 30px;
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cancel-btn:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+            transform: translateY(-2px);
+            color: #333;
+        }
+
+        .confirm-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #f7931a 0%, #ffb347 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(247, 147, 26, 0.3);
+        }
+
+        .confirm-btn:hover {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+        }
+
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-home:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            color: #f7931a;
+        }
+
+        .stay-notice {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 2px solid #f39c12;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s infinite;
+        }
+
+        .stay-notice::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.05) 0%, rgba(255, 234, 167, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .stay-notice-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stay-icon {
+            font-size: 32px;
+            animation: bounce 2s infinite;
+        }
+
+        .stay-text h4 {
+            color: #e67e22;
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stay-text p {
+            color: #d35400;
+            margin: 5px 0;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .stay-text p:first-child {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(243, 156, 18, 0.3);
+            }
+            50% {
+                box-shadow: 0 8px 30px rgba(243, 156, 18, 0.5);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .usdt-payment-page {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .payment-card {
+                padding: 25px 20px;
+            }
+
+            .payment-info-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .payment-info-item label {
+                min-width: auto;
+                margin-right: 0;
+            }
+
+            .address-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .address-text {
+                font-size: 14px;
+                padding: 12px 15px;
+            }
+
+            .qr-code {
+                width: 160px;
+                height: 160px;
+            }
+
+            #countdownDisplay {
+                font-size: 32px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .cancel-btn,
+            .confirm-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .stay-notice-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .stay-icon {
+                font-size: 28px;
+            }
+
+            .stay-text h4 {
+                font-size: 16px;
+            }
+
+            .stay-text p {
+                font-size: 14px;
+            }
+
+            .stay-text p:first-child {
+                font-size: 15px;
+            }
+
+            .qr-tip {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .qr-image:hover {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-home">← 返回首页</a>
+    
+    <div class="usdt-payment-page">
+        <div class="usdt-header">
+            <h1>USDT支付</h1>
+            <p>请向上述地址转入指定数量的USDT</p>
+        </div>
+
+        <div class="payment-card">
+            <div class="payment-info">
+                <div class="payment-info-item">
+                    <label>订单号：</label>
+                    <span id="orderId">-</span>
+                </div>
+                <div class="payment-info-item">
+                    <label>支付金额：</label>
+                    <span id="amount" class="amount">-</span>
+                    <span class="exchange-rate">1 USDT = 7 CNY</span>
+                </div>
+                <div class="payment-info-item">
+                    <label>支付地址：</label>
+                    <div class="address-section">
+                        <div class="address-text" id="address">-</div>
+                        <button class="copy-btn" onclick="copyAddress()">复制地址</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <h3 style="color: #f7931a; margin-bottom: 15px;">支付二维码</h3>
+                <div class="qr-code-container">
+                    <div class="qr-code" id="qrCode">
+                        <img src="https://file.ahelpers.com/convert/outputs/image/2026-01-04/3owghp5j3uc_1767543339346.jpg" 
+                             alt="USDT支付二维码" 
+                             onclick="saveQRCode()" 
+                             title="点击保存二维码"
+                             class="qr-image">
+                    </div>
+                    <p class="qr-tip">💡 点击图片保存到相册 / 长按保存到手机</p>
+                </div>
+            </div>
+
+            <div class="countdown-section">
+                <h3>支付倒计时</h3>
+                <div class="countdown-timer">
+                    <span id="countdownDisplay">15:00</span>
+                </div>
+                <p class="countdown-tip">请在倒计时结束前完成支付，超时订单将自动取消</p>
+            </div>
+
+            <div class="payment-notice">
+                <h4>支付说明：</h4>
+                <ul>
+                    <li>请向上述地址转入指定数量的USDT</li>
+                    <li>支付完成后请耐心等待，1-5分钟内到账</li>
+                    <li>请确保转账金额与订单金额完全一致</li>
+                    <li>如有疑问请联系客服</li>
+                </ul>
+            </div>
+
+            <div class="stay-notice">
+                <div class="stay-notice-content">
+                    <div class="stay-icon">⏰</div>
+                    <div class="stay-text">
+                        <h4>重要提醒</h4>
+                        <p>请勿关闭或退出此页面！</p>
+                        <p>系统正在等待您的支付确认，审核完成后将自动跳转到首页</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="index.html" class="cancel-btn">取消支付</a>
+                <button class="confirm-btn" onclick="confirmPayment()">我已支付完成</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        // 生成USDT地址
+        function generateUsdtAddress() {
+            const sampleAddresses = [
+                'TLqkd1ZF8DjbPXrWhWbLLULvRoCiAW9SYN',
+                'TQn9Y2khEsLMWD2z8G8YxEJd1vYv1hG4j',
+                'TKmR8qN8fL2mP5wQ7xE3tY6uI1oP8sA9z'
+            ];
+            return sampleAddresses[Math.floor(Math.random() * sampleAddresses.length)];
+        }
+
+        // 复制地址
+        function copyAddress() {
+            const address = document.getElementById('address').textContent;
+            const textArea = document.createElement('textarea');
+            textArea.value = address;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                alert('USDT地址已复制到剪贴板');
+            } catch (error) {
+                console.error('复制失败:', error);
+                alert('复制失败，请手动复制地址');
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // 保存二维码
+        function saveQRCode() {
+            const img = document.querySelector('.qr-image');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const image = new Image();
+            image.crossOrigin = 'anonymous';
+            image.onload = function() {
+                canvas.width = image.width;
+                canvas.height = image.height;
+                ctx.drawImage(image, 0, 0);
+                
+                // 尝试使用下载API
+                try {
+                    canvas.toBlob(function(blob) {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = 'USDT-payment-qrcode.jpg';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                    }, 'image/jpeg', 0.9);
+                } catch (error) {
+                    console.log('下载失败，显示提示信息');
+                    alert('请长按图片保存到相册，或右键图片另存为');
+                }
+            };
+            image.src = img.src;
+        }
+
+        // 确认支付
+        function confirmPayment() {
+            if (confirm('请确认您已完成USDT转账？')) {
+                alert('支付确认 耐心等待1-5分钟进行审核后到账');
+                // 不再跳转，只是显示提示
+                console.log('支付确认成功，等待审核到账');
+            }
+        }
+
+        // 开始倒计时
+        function startCountdown(seconds) {
+            let remaining = seconds;
+            
+            const display = document.getElementById('countdownDisplay');
+            
+            window.countdownInterval = setInterval(() => {
+                const minutes = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                
+                const timeStr = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                if (display) {
+                    display.textContent = timeStr;
+                }
+                
+                if (remaining <= 0) {
+                    clearInterval(window.countdownInterval);
+                    window.countdownInterval = null;
+                    alert('支付超时，订单已自动取消');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                remaining--;
+            }, 1000);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取支付信息
+            const amount = getUrlParameter('amount');
+            const orderId = getUrlParameter('orderId') || 'ORD' + Date.now();
+            
+            if (!amount) {
+                alert('支付信息错误，请重新下单');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // 计算USDT数量
+            const usdtAmount = (parseFloat(amount) / 7).toFixed(2);
+            const address = generateUsdtAddress();
+            
+            // 填充页面信息
+            document.getElementById('orderId').textContent = orderId;
+            document.getElementById('amount').textContent = `${usdtAmount} USDT (¥${amount})`;
+            document.getElementById('address').textContent = address;
+            
+            console.log('USDT支付页面加载完成', { amount, usdtAmount, orderId, address });
+            
+            // 开始倒计时
+            startCountdown(15 * 60); // 15分钟
+        });
+    </script>
+</body>
+</html>

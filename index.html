@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拦截接码系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-logo">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h20v14H2z"></path>
+                            <path d="M22 8l-10 5L2 8"></path>
+                        </svg>
+                    </div>
+                    <h1>拦截接码系统</h1>
+                    <p class="login-subtitle">高效、安全的验证码拦截平台</p>
+                </div>
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <div class="input-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <input type="text" id="username" name="username" autocomplete="username" placeholder="用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="密码" required>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <span>登录</span>
+                        <svg class="login-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"></path>
+                            <path d="M12 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </form>
+                <div class="login-footer">
+                    <p class="copyright">© 2026 拦截接码系统 | 专注于验证码拦截服务</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardPage" class="page">
+            <nav class="navbar">
+                <div class="nav-brand">拦截接码系统</div>
+                <div class="nav-user">
+                    <span id="userInfo"></span>
+                    <button id="logoutBtn" class="logout-btn">退出</button>
+                </div>
+            </nav>
+
+            <div class="dashboard-container">
+                <div class="sidebar">
+                    <div class="balance-card">
+                        <h3>账户余额</h3>
+                        <div class="balance" id="balance">¥0.00</div>
+                        <button id="rechargeBtn" class="recharge-btn">充值</button>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <a href="#" class="nav-item active" data-tab="sms">短信接收</a>
+                        <a href="#" class="nav-item" data-tab="numbers">号码管理</a>
+                        <a href="#" class="nav-item" data-tab="orders">订单记录</a>
+                        <a href="#" class="nav-item" data-tab="settings">账户设置</a>
+                    </nav>
+                </div>
+
+                <div class="main-content">
+                    <div id="smsTab" class="tab-content active">
+                        <div class="section-header">
+                            <h2>短信接收</h2>
+                            <button id="getNumberBtn" class="primary-btn">获取新号码</button>
+                        </div>
+                        
+                        <div class="numbers-grid" id="numbersGrid">
+                            <div class="number-card">
+                                <div class="number-info">
+                                    <div class="number">13890231234</div>
+                                    <div class="status active">活跃</div>
+                                </div>
+                                <div class="sms-list">
+                                    <div class="sms-item">
+                                        <div class="sms-content">您的验证码是：123456</div>
+                                        <div class="sms-time">10:30</div>
+                                    </div>
+                                </div>
+                                <div class="number-actions">
+                                    <button class="action-btn refresh">刷新</button>
+                                    <button class="action-btn release">释放</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="numbersTab" class="tab-content">
+                        <div class="section-header">
+                            <h2>号码管理</h2>
+                        </div>
+                        <div class="table-container">
+                            <table class="numbers-table">
+                                <thead>
+                                    <tr>
+                                        <th>号码</th>
+                                        <th>状态</th>
+                                        <th>最后短信</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="numbersTableBody">
+                                    <tr>
+                                        <td>13818291234</td>
+                                        <td><span class="status active">活跃</span></td>
+                                        <td>10:30 验证码:123456</td>
+                                        <td>
+                                            <button class="action-btn">查看</button>
+                                            <button class="action-btn">释放</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="ordersTab" class="tab-content">
+                        <div class="section-header">
+                            <h2>订单记录</h2>
+                        </div>
+                        <div class="table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>订单号</th>
+                                        <th>金额</th>
+                                        <th>状态</th>
+                                        <th>时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                    <tr>
+                                        <td>ORD001</td>
+                                        <td>¥10.00</td>
+                                        <td><span class="status success">成功</span></td>
+                                        <td>2024-01-01 10:30</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="settingsTab" class="tab-content">
+                        <div class="section-header">
+                            <h2>账户设置</h2>
+                        </div>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>用户名</label>
+                                <input type="text" id="settingsUsername" autocomplete="username" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>修改密码</label>
+                                <input type="password" id="newPassword" autocomplete="new-password" placeholder="请输入新密码">
+                            </div>
+                            <button class="primary-btn">保存设置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="paymentModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>充值</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="recharge-section">
+                        <h4>选择充值金额</h4>
+                        <div class="recharge-options">
+                            <div class="recharge-amount" data-amount="100">¥100</div>
+                            <div class="recharge-amount" data-amount="200">¥200</div>
+                            <div class="recharge-amount" data-amount="500">¥500</div>
+                            <div class="recharge-amount" data-amount="1000">¥1000</div>
+                        </div>
+                        <div class="custom-amount">
+                            <label>自定义金额</label>
+                            <input type="number" id="customAmount" placeholder="请输入充值金额(最低100元)" min="100" autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <div class="payment-method-section">
+                        <h4>选择支付方式</h4>
+                        <div class="payment-methods">
+                            <div class="payment-method" data-method="alipay">
+                                <div class="payment-icon alipay-icon">支</div>
+                                <div class="payment-name">支付宝</div>
+                            </div>
+                            <div class="payment-method" data-method="wxpay">
+                                <div class="payment-icon wechat-icon">微</div>
+                                <div class="payment-name">微信支付</div>
+                            </div>
+                            <div class="payment-method" data-method="usdt">
+                                <div class="payment-icon usdt-icon">₿</div>
+                                <div class="payment-name">USDT支付</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="payBtn" class="pay-btn">立即支付</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="platformModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>选择软件平台</h3>
+                    <span class="close" onclick="hidePlatformModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="platform-grid" id="platformGrid">
+                        <!-- 软件平台选项将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <!-- USDT支付页面 -->
+    <div id="usdtPaymentModal" class="modal">
+        <div class="modal-content usdt-payment-content">
+            <div class="usdt-payment-header">
+                <h2>USDT支付</h2>
+                <button class="close-btn" onclick="closeUsdtPayment()">&times;</button>
+            </div>
+            <div class="usdt-payment-body">
+                <div class="payment-info-section">
+                    <div class="payment-info-item">
+                        <label>订单号：</label>
+                        <span id="usdtOrderId"></span>
+                    </div>
+                    <div class="payment-info-item">
+                        <label>支付金额：</label>
+                        <span id="usdtAmount" class="amount"></span>
+                    </div>
+                    <div class="payment-info-item">
+                        <label>汇率信息：</label>
+                        <span class="exchange-rate">1 USDT = 7 CNY</span>
+                    </div>
+                    <div class="payment-info-item">
+                        <label>支付地址：</label>
+                        <div class="address-section">
+                            <div class="address-text" id="usdtAddress"></div>
+                            <button class="copy-btn" onclick="copyUsdtAddress()">复制</button>
+                        </div>
+                    </div>
+                    <div class="payment-info-item">
+                        <label>支付二维码：</label>
+                        <div class="qr-code" id="usdtQrCode">
+                            <div class="qr-placeholder">二维码加载中...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="countdown-section">
+                    <h3>支付倒计时</h3>
+                    <div class="countdown-timer">
+                        <span id="countdownDisplay">15:00</span>
+                    </div>
+                    <p class="countdown-tip">请在倒计时结束前完成支付，超时订单将自动取消</p>
+                </div>
+                
+                <div class="payment-notice">
+                    <h4>支付说明：</h4>
+                    <ul>
+                        <li>请向上述地址转入指定数量的USDT</li>
+                        <li>支付完成后请耐心等待，1-5分钟内到账</li>
+                        <li>请确保转账金额与订单金额完全一致</li>
+                        <li>如有疑问请联系客服</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="usdt-payment-footer">
+                <button class="cancel-btn" onclick="closeUsdtPayment()">取消支付</button>
+                <button class="confirm-btn" onclick="confirmUsdtPayment()">我已支付完成</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

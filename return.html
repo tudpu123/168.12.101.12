@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付结果 - 手机验证码平台</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payment-result-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .payment-result-container {
+                padding: 20px;
+                border-radius: 12px;
+            }
+            
+            .success-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+                margin-bottom: 15px;
+            }
+            
+            .result-title {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .result-message {
+                font-size: 14px;
+                margin-bottom: 20px;
+                line-height: 1.5;
+            }
+            
+            .payment-details {
+                padding: 15px;
+                margin: 15px 0;
+            }
+            
+            .detail-item {
+                font-size: 13px;
+                margin-bottom: 8px;
+            }
+            
+            .back-btn {
+                padding: 10px 25px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            .payment-result-container {
+                padding: 15px;
+            }
+            
+            .success-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                margin-bottom: 12px;
+            }
+            
+            .result-title {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            
+            .result-message {
+                font-size: 13px;
+                margin-bottom: 15px;
+                line-height: 1.4;
+            }
+            
+            .payment-details {
+                padding: 12px;
+                margin: 12px 0;
+            }
+            
+            .detail-item {
+                font-size: 12px;
+                margin-bottom: 6px;
+            }
+            
+            .back-btn {
+                padding: 8px 20px;
+                font-size: 13px;
+            }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .result-title {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .payment-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .warning-text {
+            color: #ff9800;
+            font-weight: 500;
+            margin-top: 15px;
+        }
+
+        .stay-notice {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 2px solid #f39c12;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s infinite;
+        }
+
+        .stay-notice::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.05) 0%, rgba(255, 234, 167, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .stay-notice-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stay-icon {
+            font-size: 32px;
+            animation: bounce 2s infinite;
+        }
+
+        .stay-text h4 {
+            color: #e67e22;
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stay-text p {
+            color: #d35400;
+            margin: 5px 0;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .stay-text p:first-child {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(243, 156, 18, 0.3);
+            }
+            50% {
+                box-shadow: 0 8px 30px rgba(243, 156, 18, 0.5);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .payment-result-container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .stay-notice-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .stay-icon {
+                font-size: 28px;
+            }
+
+            .stay-text h4 {
+                font-size: 16px;
+            }
+
+            .stay-text p {
+                font-size: 14px;
+            }
+
+            .stay-text p:first-child {
+                font-size: 15px;
+            }
+
+            .success-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+
+            .result-title {
+                font-size: 20px;
+            }
+
+            .result-message {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-result-container">
+        <div class="success-icon">✓</div>
+        
+        <h1 class="result-title">支付确认</h1>
+        
+        <p class="result-message">
+            支付确认 耐心等待1-5分钟进行审核后到账
+        </p>
+
+        <div class="payment-details" id="paymentDetails" style="display: none;">
+            <div class="detail-item">
+                <span class="detail-label">订单号：</span>
+                <span class="detail-value" id="orderId">-</span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">支付金额：</span>
+                <span class="detail-value" id="amount">-</span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">支付状态：</span>
+                <span class="detail-value" id="tradeStatus">-</span>
+            </div>
+        </div>
+
+        <p class="warning-text">
+            ⚠️ 请勿重复支付，系统会自动处理您的订单
+        </p>
+
+        <div class="stay-notice">
+            <div class="stay-notice-content">
+                <div class="stay-icon">⏰</div>
+                <div class="stay-text">
+                    <h4>重要提醒</h4>
+                    <p>请勿关闭或退出此页面！</p>
+                    <p>系统正在处理您的支付，请耐心等待审核完成</p>
+                </div>
+            </div>
+        </div>
+
+        <br>
+        <a href="index.html" class="back-btn">返回首页</a>
+    </div>
+
+    <script>
+        // 获取URL参数并显示支付信息
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        // 页面加载完成后的处理
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('支付返回页面加载完成');
+            
+            // 获取URL参数
+            const orderId = getUrlParameter('out_trade_no');
+            const amount = getUrlParameter('amount');
+            const tradeStatus = getUrlParameter('trade_status');
+            const tradeNo = getUrlParameter('trade_no');
+            
+            // 显示支付详情（如果有参数）
+            if (orderId || amount || tradeStatus || tradeNo) {
+                if (orderId) document.getElementById('orderId').textContent = orderId;
+                if (amount) {
+                    document.getElementById('amount').textContent = '¥' + amount;
+                } else {
+                    document.getElementById('amount').textContent = '¥' + (getUrlParameter('money') || getUrlParameter('total_fee') || '0.00');
+                }
+                if (tradeStatus) document.getElementById('tradeStatus').textContent = tradeStatus;
+                document.getElementById('paymentDetails').style.display = 'block';
+            }
+            
+            console.log('支付参数:', { orderId, amount, tradeStatus, tradeNo });
+            
+            // 自动返回首页（可选，取消注释以启用）
+            // setTimeout(() => {
+            //     window.location.href = 'index.html';
+            // }, 10000); // 10秒后自动跳转
+        });
+    </script>
+</body>
+</html>
